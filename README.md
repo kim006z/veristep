@@ -3,7 +3,7 @@
 **Where did your algebra go wrong? Paste a hand-solved equation line by line and see the first line that is no longer the same equation — and the usual slip that caused it.**
 
 - Live: https://kim006z.github.io/veristep/
-- Demo (video): https://youtu.be/VIDEO_ID
+- Demo (video): https://youtu.be/L8GP9dvjTB0
 - Tests: `python3 tests/run_tests.py` — 64 tests, 114 assertions, 0 failures
 - Everything runs in the page. No server, no account, no build step, no dependencies.
 
