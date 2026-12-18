@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Veristep — where did your algebra go wrong?</title>
+<meta name="description" content="Veristep checks a hand-solved algebra equation line by line: which step is still the same equation, where it breaks, and the likely slip.">
+<link rel="stylesheet" href="src/style.css?v=1">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+      <rect x="4" y="5" width="24" height="4" rx="2" fill="currentColor" opacity=".25"/>
+      <rect x="4" y="14" width="18" height="4" rx="2" fill="currentColor" opacity=".25"/>
+      <rect x="4" y="23" width="12" height="4" rx="2" fill="currentColor" opacity=".25"/>
+      <path d="M20 17.5l3.2 3.2L29 14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div class="brand-text">
+      <strong>Veristep</strong>
+      <span>algebra step checker</span>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <button class="btn" id="btn-copy-link" title="Copy a link to this solution">Copy link</button>
+    <button class="btn" id="btn-copy-report" title="Copy a plain-text report">Copy report</button>
+    <button class="btn" id="btn-clear" title="Empty the sheet">Clear</button>
+  </div>
+</header>
+
+<main class="layout">
+
+  <section class="pane pane-input">
+    <div class="pane-head">
+      <h1>Your solution, one step per line</h1>
+      <p class="sub">Type the equations exactly as you wrote them. Veristep tells you which line is still the <em>same equation</em> as the one above, and the first line that is not.</p>
+    </div>
+
+    <div class="examples" id="examples" aria-label="Worked examples"></div>
+
+    <div class="editor">
+      <div class="gutter" id="gutter" aria-hidden="true">1</div>
+      <textarea id="steps" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Equations, one per line"
+        placeholder="2(x + 3) = 14&#10;2x + 6 = 14&#10;2x = 8&#10;x = 4"></textarea>
+    </div>
+
+    <p class="hint">Use one letter per variable (<code>x</code>, <code>y</code>). <code>2x</code>, <code>3(x+1)</code> and <code>(x+1)(x-1)</code> are understood, as are <code>x/2</code> and <code>x^2</code>. Two roots can go on one line: <code>x = 2 or x = -2</code>.</p>
+
+    <div class="verdict" id="verdict" aria-live="polite"></div>
+
+    <ol class="steps" id="step-list"></ol>
+
+    <section class="diagnosis" id="diagnosis" hidden></section>
+  </section>
+
+  <aside class="pane pane-side">
+    <div class="answer-card" id="answer-card">
+      <div class="answer-label">Solution</div>
+      <div class="answer-value" id="answer-value">—</div>
+      <div class="answer-note" id="answer-note"></div>
+    </div>
+
+    <section class="method" id="method">
+      <h2>How it decides</h2>
+      <div class="method-grid">
+        <div class="method-item">
+          <h3>Exact arithmetic</h3>
+          <p>Every coefficient is an integer fraction, so <code>1/3</code> is a third, not <code>0.333…</code>. No tolerance, no rounding drift.</p>
+        </div>
+        <div class="method-item">
+          <h3>Same-equation test</h3>
+          <p>A line <code>lhs = rhs</code> is read as the polynomial <code>lhs − rhs</code>. Two lines are the same equation when their differences are non-zero multiples of each other — same solutions.</p>
+        </div>
+        <div class="method-item">
+          <h3>Second opinion</h3>
+          <p>Equivalence is also sampled at 40 random points. Symbolic and sampled answers are shown together, so a disagreement would be visible.</p>
+        </div>
+        <div class="method-item">
+          <h3>Slip diagnosis</h3>
+          <p>When a line breaks, the checker compares the roots and the shape of both lines to name the usual causes: a flipped sign, a missing distribution, a constant-arithmetic slip.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="live-check" id="live-check">
+      <h2>Self-check on this sheet</h2>
+      <div id="check-rows" class="check-rows"></div>
+    </section>
+  </aside>
+
+</main>
+
+<footer class="footer">
+  <span>Veristep — built for Syntax Hacks 2026</span>
+  <span class="dot">·</span>
+  <a href="https://github.com/kim006z/veristep" target="_blank" rel="noopener">source on GitHub</a>
+</footer>
+
+<script src="src/engine.js"></script>
+<script src="data/examples.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>
