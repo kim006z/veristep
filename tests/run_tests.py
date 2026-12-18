@@ -24,7 +24,22 @@ except ImportError:  # pragma: no cover
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SOURCES = [ROOT / "src" / "engine.js", ROOT / "data" / "examples.js"]
 TESTS = ROOT / "tests" / "test_engine.js"
+UI_TESTS = ROOT / "tests" / "test_ui.js"
+APP = ROOT / "src" / "app.js"
 ASSETS = ["src/engine.js", "data/examples.js", "src/app.js", "src/style.css"]
+
+
+def ui_report() -> dict:
+    """Second QuickJS context: a tiny DOM stub, then the shipping app.js."""
+    ctx = quickjs.Context()
+    ctx.eval("var console = { log: function () {}, error: function () {}, warn: function () {} };")
+    for path in SOURCES:
+        ctx.eval(path.read_text(encoding="utf-8"))
+    ctx.eval(UI_TESTS.read_text(encoding="utf-8"))
+    ctx.eval("__uiSetup()")
+    ctx.eval(APP.read_text(encoding="utf-8"))
+    return json.loads(ctx.eval("JSON.stringify(__uiRun())"))
+
 
 
 def wiring_checks() -> list[dict]:
@@ -51,6 +66,10 @@ def main(argv: list[str]) -> int:
         ctx.eval(path.read_text(encoding="utf-8"))
     ctx.eval(TESTS.read_text(encoding="utf-8"))
     report = json.loads(ctx.eval("JSON.stringify(globalThis.__veristepResults)"))
+
+    ui = ui_report()
+    report["results"].extend(ui["results"])
+    report["assertions"] += ui["assertions"]
 
     wiring = wiring_checks()
     report["results"].extend(wiring)

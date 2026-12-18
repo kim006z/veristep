@@ -161,7 +161,7 @@
       var good = true;
       for (var i = 1; i < res.steps.length; i++) {
         var a = res.steps[i - 1].analysis, b = res.steps[i].analysis;
-        if (!a.ok || !b.ok) continue;
+        if (!a.ok || !b.ok || !a.diff || !b.diff) continue;
         var sg = V.sampleAgrees(a.diff, b.diff);
         if (sg && sg.agreed !== sg.tested) good = false;
       }

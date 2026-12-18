@@ -589,7 +589,7 @@
         out.title = 'A sign looks flipped';
         out.hint = 'The line above solves to ' + v + ' = ' + rStr(prev.solution.exactRoot) +
           ', this one to ' + v + ' = ' + rStr(cur.solution.exactRoot) +
-          '. When a term moves across "=", it changes sign — check the move.';
+          ' — the sign flipped. Check any step that divides by a negative number or moves a term across "=".';
         return out;
       }
       out.hint = 'The line above solves to ' + v + ' = ' + rStr(prev.solution.exactRoot) +
