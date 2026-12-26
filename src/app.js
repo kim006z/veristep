@@ -158,14 +158,19 @@
           s.agreed + ' / ' + s.tested + ' agree', s.agreed === s.tested]);
       }
     } else if (sm.total > 1) {
-      var good = true;
+      var good = true, sampled = 0, rootOnly = 0;
       for (var i = 1; i < res.steps.length; i++) {
         var a = res.steps[i - 1].analysis, b = res.steps[i].analysis;
         if (!a.ok || !b.ok || !a.diff || !b.diff) continue;
+        // A step accepted because the roots match (x^2 = 0 -> x = 0) is not a
+        // constant-multiple pair, so the ratio sample does not apply to it.
+        if (res.steps[i].status === 'same' && !V.seesawMul(a.diff, b.diff)) { rootOnly += 1; continue; }
+        sampled += 1;
         var sg = V.sampleAgrees(a.diff, b.diff);
         if (sg && sg.agreed !== sg.tested) good = false;
       }
-      rows.push(['Sampled at 40 points (every step)', good ? 'agree' : 'disagree', good]);
+      if (sampled > 0) rows.push(['Sampled at 40 points (every step)', good ? 'agree' : 'disagree', good]);
+      if (rootOnly > 0) rows.push(['Root sets match (' + rootOnly + ' step' + (rootOnly === 1 ? '' : 's') + ')', 'agree', true]);
     }
     checkRowsEl.innerHTML = '';
     rows.forEach(function (r) {
@@ -185,7 +190,9 @@
     paintAnswer();
     paintChecks();
     paintExamples();
-    try { history.replaceState(null, '', '#s=' + encodeURIComponent(stepsEl.value)); } catch (e) { /* file:// may refuse */ }
+    try {
+      history.replaceState(null, '', stepsEl.value ? '#s=' + encodeURIComponent(stepsEl.value) : location.pathname + location.search);
+    } catch (e) { /* file:// may refuse */ }
   }
 
   function reportText() {
@@ -197,7 +204,7 @@
     });
     out.push('Summary: ' + (res.summary.complete ? 'every step is the same equation' :
       'first break at line ' + (res.steps[res.summary.firstBreak] ? res.steps[res.summary.firstBreak].lineNo : '—')));
-    if (res.summary.solution) out.push('Solution: ' + res.summary.solution.text);
+    if (res.summary.solution) out.push((res.summary.complete ? 'Solution: ' : 'Last sound line: ') + res.summary.solution.text);
     return out.join('\n');
   }
 

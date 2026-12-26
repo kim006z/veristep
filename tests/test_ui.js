@@ -106,6 +106,14 @@
       assert(list.innerHTML.indexOf('unreadable') >= 0, list.innerHTML);
     });
 
+    test('a sheet whose steps share roots but not a constant multiple passes both panels', function () {
+      steps.value = 'x^2 = 0\nx = 0';
+      steps.listeners.input();
+      assert(verdict.innerHTML.indexOf('Every step is the same equation') >= 0, verdict.innerHTML);
+      assert(checks.innerHTML.indexOf('agree') >= 0, checks.innerHTML);
+      eq(checks.innerHTML.indexOf('disagree'), -1);
+    });
+
     test('the clear button empties the sheet and resets the verdict', function () {
       els['btn-clear'].listeners.click();
       assert(verdict.innerHTML.indexOf('Nothing to check yet') >= 0, verdict.innerHTML);

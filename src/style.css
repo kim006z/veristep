@@ -249,3 +249,13 @@ code { font-family: var(--mono); font-size: .92em; background: #efe9da; padding:
   .topbar { padding: 12px 14px; }
   .brand-text span { display: none; }
 }
+
+@media (max-width: 640px) {
+  .topbar { padding: 10px 12px; gap: 10px; }
+  .brand { gap: 8px; }
+  .mark { width: 28px; height: 28px; }
+  .brand-text strong { font-size: 18px; }
+  .topbar-actions { gap: 6px; flex-wrap: nowrap; }
+  .btn { font-size: 13px; padding: 7px 9px; }
+  .chip.active small { display: none; }
+}
