@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""1350x900 (3:2) Devpost thumbnail for Veristep, drawn from the live screenshot."""
+"""Devpost thumbnail (1350x900, 3:2) and YouTube thumbnail (1280x720, 16:9) for Veristep.
+
+Both are drawn from the live screenshot of the distribution slip.
+"""
 from __future__ import annotations
 
 import pathlib
@@ -28,7 +31,55 @@ def font(path: str, size: int) -> ImageFont.FreeTypeFont:
     return ImageFont.truetype(path, size)
 
 
+def make_yt() -> None:
+    """1280x720 (16:9) YouTube thumbnail, laid out inside the centre 3:2 safe area
+    (x 100..1180) so the Devpost player, which crops 16:9 to 3:2, also shows it whole."""
+    W, H = 1280, 720
+    L = 112          # left edge of the text column, inside the safe area
+    img = Image.new("RGB", (W, H), PAPER)
+    d = ImageDraw.Draw(img)
+
+    d.rounded_rectangle([L, 44, L + 60, 57], radius=6, fill=(190, 212, 200))
+    d.rounded_rectangle([L, 68, L + 48, 81], radius=6, fill=(190, 212, 200))
+    d.rounded_rectangle([L, 92, L + 38, 105], radius=6, fill=(190, 212, 200))
+    d.line([(L + 44, 96), (L + 60, 112), (L + 94, 72)], fill=GREEN, width=9, joint="curve")
+
+    d.text((L - 2, 128), "Veristep", font=font(SANS_BOLD, 82), fill=INK)
+    d.text((L, 238), "Where did your algebra", font=font(SANS_BOLD, 29), fill=INK)
+    d.text((L, 274), "go wrong?", font=font(SANS_BOLD, 29), fill=INK)
+
+    y = 336
+    d.rounded_rectangle([L, y, L + 360, y + 48], radius=11, fill=GREEN_SOFT, outline=(180, 222, 202), width=2)
+    d.line([(L + 20, y + 25), (L + 29, y + 35), (L + 46, y + 15)], fill=GREEN, width=5, joint="curve")
+    d.text((L + 58, y + 10), "same equation", font=font(SANS_BOLD, 22), fill=GREEN)
+    y += 60
+    d.rounded_rectangle([L, y, L + 360, y + 48], radius=11, fill=RED_SOFT, outline=(238, 190, 180), width=2)
+    d.line([(L + 20, y + 14), (L + 43, y + 34)], fill=RED, width=5)
+    d.line([(L + 43, y + 14), (L + 20, y + 34)], fill=RED, width=5)
+    d.text((L + 58, y + 10), "line 2: not the same", font=font(SANS_BOLD, 22), fill=RED)
+    y += 66
+    d.text((L, y), "Names the slip: sign, distribution, constant", font=font(SANS, 17), fill=MUTED)
+    d.text((L, y + 28), "kim006z.github.io/veristep", font=font(SANS_BOLD, 17), fill=MUTED)
+
+    shot = Image.open(SHOTS / "01-distribution-slip.png").convert("RGB")
+    crop = shot.crop((318, 520, 1090, 902))
+    cw = 600
+    ch = int(crop.height * cw / crop.width)
+    crop = crop.resize((cw, ch), Image.LANCZOS)
+    sx = 540
+    sy = 190
+    d.rounded_rectangle([sx - 12, sy - 12, sx + cw + 12, sy + ch + 12], radius=20,
+                        fill=(255, 253, 248), outline=(207, 199, 179), width=2)
+    img.paste(crop, (sx, sy))
+    d.rectangle([0, H - 16, W, H], fill=GREEN)
+
+    out = ROOT / "docs" / "thumbnail_yt.png"
+    img.save(out)
+    print("wrote", out, img.size)
+
+
 def main() -> None:
+    make_yt()
     img = Image.new("RGB", (W, H), PAPER)
     d = ImageDraw.Draw(img)
 

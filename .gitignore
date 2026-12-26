@@ -1,3 +1,5 @@
 .frames/
 __pycache__/
 *.pyc
+media/v2/
+media/veristep_demo_v2_live.mp4

@@ -1,78 +1,28 @@
-## The educational problem
+You finish an algebra problem, turn to the answer key, and the answer is wrong. Most people sigh, erase the whole page or copy the right answer from the back of the book. Nobody tells them which line went wrong, so the same slip turns up again in the next problem.
 
-"Check your work" is the most common piece of advice in a maths classroom, and the least useful. A student checks the answer, sees it is wrong, erases everything and starts again. The answer at the bottom of the page never says which line went wrong — and the line that broke the work almost always *looks* reasonable.
+"Check your work" is the most common advice in a maths classroom and the least useful. When a student checks their own work they check the answer, and the answer is the one thing they already know is wrong. The mistake sits somewhere in the four or five lines above it, and usually that line looks completely reasonable. This is a diagnosis gap, not an effort gap. A worked solution is a chain of equivalent equations: every line has to have exactly the same solutions as the line above it. The misconceptions in procedural algebra live in the transitions. The factor outside the bracket is multiplied into only the first term inside. A sign does not change when a term crosses the equals sign. The constant slips while moving terms. A final answer marked wrong says none of that. A tutor would have to read every line by hand, and with thirty students that reading never happens one to one.
 
-This is a diagnosis gap, not an effort gap. When a learner solves a linear equation by hand, the algebra is a chain of equivalent equations: every line must have the same solutions as the one above it. Misconceptions in procedural algebra live in the transitions — the factor multiplied into only the first term inside a bracket, the sign that does not change when a term crosses "=", the constant slipped while moving terms. A final answer marked wrong tells a student none of that; a tutor has to read every line by hand. For a class of thirty, that reading never happens one-to-one.
+That is the problem Veristep tries to solve, and it is why I put it in ConstructEd's Understand and Diagnose direction. ConstructEd asks for tools that help people develop deeper understanding instead of chasing a perfect score, and that is exactly the job here: make the invisible step visible, to the learner and to the teacher. The tool does not produce a score. It points at the step where the reasoning breaks and names the kind of slip, so the student has something to look at instead of something to erase. It also fits Support and Empower, because the diagnosis is framed as the next thing to look at, not a verdict on the student.
 
-ConstructEd asks for tools that help people "develop deeper understanding" instead of chasing a perfect score. Veristep is aimed at exactly that: make the invisible step visible, to the learner and to the teacher.
+Veristep is one browser page with no account, no server and no build step. A student types a hand-solved equation the way it was written on paper, one line per equation. Take the clean example that ships with the page: 2(x + 3) = 14, then 2x + 6 = 14, then 2x = 8, then x = 4.
+Every line gets a verdict. The page reads each line as an exact polynomial, left side minus right side, and marks the line as the same equation as the line above or as not the same. It also shows the canonical form of each line and the solution that line implies, so the student can see that 2x = 8 and x = 4 are the same equation spelled differently. The linear example above is read as 2x - 8 = 0 on the first three lines and x - 4 = 0 on the last, all solving to x = 4.
 
-## The solution
+The first break is where the learning is. On the first line that is not the same equation, a diagnosis card names the likely slip from the shape of the two lines. In the distribution example, 2(x + 3) = 14 becomes 2x + 3 = 14 on line 2. The page says the first break is at line 2 and the diagnosis says: check the distribution. The factor outside multiplies every term inside the bracket. The evidence goes underneath: the line above is 2x - 8 = 0, this line is 2x - 11 = 0, and 1 of 40 sampled points agrees.
 
-Veristep is a browser page where a student types a hand-solved equation the way they wrote it — one line per equation:
+Other slips are told apart the same way. With 5 - x = 1, -x = -4, x = -4, the third line solves to x = -4 while the line above solves to x = 4, so the card says a sign looks flipped. In 2x + 5 = 13, 2x = 13 - 5, 2x = 9, the x-term is the same and the constant has changed, so the card says the x-term is right and the constant changed: 13 - 5 is 8, not 9. A line that becomes 0 = 0 is reported as an identity, and a line that becomes 0 = 5 is reported as having no solution. The evidence line under each diagnosis shows both canonical forms and the sampled agreement, so the hint is not a black box.
 
-```
-2(x + 3) = 14
-2x + 6 = 14
-2x = 8
-x = 4
-```
+The page also meets the notation students actually write. 2x, 3(x + 1), (x + 1)(x - 1), unary minus, x^2, x/2, decimals, fractions, two variables, and both roots on one line as x = -4 or x = 2 are all understood. Roots are exact when they can be: x/3 + 1/2 = 2 solves to x = 9/2, a fraction, not 4.5. Quadratic roots are exact when the discriminant is a square and otherwise shown to four decimals. Identities, contradictions and equations in two variables are told apart and written out in words.
 
-**Every line gets a verdict.** Veristep reads each line as an exact polynomial, `left − right`, and marks it *the same equation* as the line above or *not the same*. It shows the canonical form of each line and the solution that line implies (`2x - 8 = 0` → `x = 4`), so the student can see that `2x = 8` and `x = 4` are the same equation spelled differently.
+For a teacher or a tutor there are two buttons. Copy report gives a plain-text verdict list with one line per step, its status and the last sound line, ready to paste into a message. Copy link puts the whole solution in the URL, so a teacher opens exactly the sheet the student wrote. In the short recording on this page I clear the sheet and type a solution live, break line 3, read the diagnosis, fix one digit, and the whole sheet turns green again. Then I show both buttons working and reopen the copied link.
 
-**The first break is where the learning is.** On the first line that is not the same equation, a diagnosis card names the likely misconception from the shape of the two lines:
+The engine behind the page is plain JavaScript with no DOM, no network and no dependencies. A tokenizer and a recursive-descent parser read hand-written algebra, including implicit multiplication, unary minus after powers, and the unicode minus, times and divide signs. Every coefficient is kept as an exact integer fraction, so a third is a third and not 0.333. Products and powers expand into multivariate monomials. A line lhs = rhs becomes the polynomial lhs - rhs. Two lines are the same equation when their difference polynomials are non-zero constant multiples of each other, which is the same as having the same solutions; when a single-variable line reaches the same roots another way, as x^2 = 0 and x = 0 do, the root sets are compared as well. When a line breaks, the roots and the shapes of the two lines are compared: sign flip, parentheses on one side only, same x-term with a different constant, identity, contradiction.
 
-- `5 - x = 1` → `-x = -4` → `x = -4` — *a sign looks flipped* (above solves to 4, this one to −4)
-- `2(x + 3) = 14` → `2x + 3 = 14` — *check the distribution*
-- `x + 3 = 7` → `x = 7 + 3` — *the x-term is right; the constant changed* (−4 → −10)
-- `2x + 2 = 2x + 3` → `0 = 0` — *this line became an identity*
-- `x = 3` → `0 = 5` — *this line has no solution*
+A second opinion sits beside the symbolic one. Equivalence is also sampled at 40 random points: equivalent differences have a constant ratio at every point. The self-check panel on the right of the page shows the number of lines read, the same-equation steps, and whether the sampled check agrees. For the distribution slip it shows 1 of 40 agree, which is what a break should look like. The panel and the verdict are painted from the same result on every keystroke, so the page updates while the student is still typing the line.
 
-**It meets the student's notation.** `2x`, `3(x+1)`, `(x+1)(x-1)`, unary minus, `x^2`, `x/2`, decimals, fractions, two variables, and both roots on one line: `x = -4 or x = 2`. Linear and quadratic roots are shown exactly when possible (`x = 1/3` is a third, not `0.333…`).
+Two things were harder than I expected. The meaning of "the same equation" took the most thought. Comparing answers is easy; comparing equations is not, because multiplying by a constant, moving a term and factoring all change the polynomial while keeping the solutions. Normalising lhs - rhs by its leading coefficient made the test exact, and then a root-set comparison was needed for cases like x^2 = 0 and x = 0. Implicit multiplication against unary minus was a real bug: the parser first read 2x + 3 as (2x) times (+3), because a leading plus or minus was allowed to continue a product. The test suite caught it on the first run. The order of the diagnosis rules matters too: 2(x + 3) = 14 to 2x + 3 = 14 also looks like a constant-arithmetic change by shape, so sign, then distribution, then constant is the order that matches what a tutor would say. A stale panel was the last one. Switching to the quadratic example threw inside the self-check panel because the line x = -4 or x = 2 has no single difference polynomial, so the verdict changed while the panel still showed the old sheet. A small UI test now clicks every example and asserts that the verdict and the panel change together. In the second pass I gave root-set steps their own self-check row instead of a sampled ratio that does not apply to them, and made the report wording say "Last sound line" when the sheet has broken.
 
-**Share for the teacher.** *Copy link* puts the whole solution in the URL so a teacher or tutor opens exactly the sheet that was written; *Copy report* gives a plain-text verdict list to paste into a message.
+The tests run the exact file the browser loads inside QuickJS, so what is tested is what ships: 72 tests, 143 assertions, 0 failures. They cover rationals, the tokenizer, parsing and precedence, expansion, every solution kind, equivalence and non-equivalence, every diagnosis branch, whole-sheet behaviour and the independent sampling check against hand-computed results. A UI smoke test drives the shipping UI code against a small DOM stub: boot, every example chip, typing a new sheet, a broken line, an unreadable line, the clear button, and the root-set case x^2 = 0 to x = 0. Two wiring checks confirm the page loads every asset and that every element the page looks for exists. GitHub Actions runs the same suite on every push, and the page is served from GitHub Pages.
 
-## Thematic track
+Some limits are on purpose. Division by an expression that contains a variable, like 1/x, and fractional or negative exponents are refused with a message rather than guessed at. Steps that multiply by a factor which can be zero are flagged as a different equation instead of being quietly accepted. The tool has been checked against hand-computed mathematics, not yet against students. The next evaluation step I want is with learners: collect a class set of handwritten solutions, compare the first break Veristep reports with a teacher's own marking, and record which diagnosis labels students act on. After that I want to log each step's operation by diffing consecutive lines, so the feedback reads like a worked step; add rational steps and radicals; and add a classroom mode where a teacher loads a set of common slips and the misconception label is shown only after the student has tried to find it.
 
-**Understand and Diagnose** — Veristep classifies the transition where reasoning breaks, the way a misconception classifier should. It also fits **Support and Empower**: the diagnosis is framed as the next thing to look at, not just a score.
-
-## How it was built
-
-`src/engine.js` is pure functions with no DOM, no network and no dependencies.
-
-1. **Tokenizer and recursive-descent parser** for hand-written algebra — implicit multiplication, unary minus binding after powers, `x^2`, `x/2`, unicode `− × ÷`.
-2. **Exact rational polynomials** — every coefficient is an integer fraction reduced by GCD, so `1/3` is a third. Products and powers expand into multivariate monomials.
-3. **Same-equation test** — two lines are the same equation when their difference polynomials are non-zero constant multiples of each other (same solutions). A single-variable line reaching the same roots another way (`x^2 = 0` and `x = 0`) is accepted.
-4. **Roots** — linear (exact fraction), quadratic (exact when the discriminant is a square, otherwise four decimals), identities, contradictions and multi-variable equations are told apart.
-5. **A second opinion** — equivalence is also sampled at 40 random points (constant ratio test). The self-check panel shows the symbolic and sampled results side by side.
-6. **Diagnosis** — the roots and shapes of the two lines are compared to name the slip: sign flip, distribution, constant-arithmetic change, identity, contradiction — with the evidence printed underneath.
-
-`src/app.js` paints the verdict, step list, diagnosis, answer card and self-check panel from one `checkSteps()` result on every keystroke. `data/examples.js` ships five worked examples (three clean, two slips).
-
-## Evaluation and verification
-
-- **71 tests, 140 assertions, 0 failures** (`python3 tests/run_tests.py`). The suite runs the shipping `engine.js` inside QuickJS — rationals, tokenizer, parsing and precedence, expansion, every solution kind, equivalence and non-equivalence, every diagnosis branch, whole-sheet behaviour and the independent sampling check against hand-computed results.
-- **UI smoke tests** (`tests/test_ui.js`) drive the shipping `app.js` against a small DOM stub: boot, click every example chip, type a new sheet, a broken line, an unreadable line, the clear button. This caught a real defect: the self-check panel went stale after switching to the quadratic example because the "or" line has no single difference polynomial. Two wiring checks confirm assets and element ids line up. GitHub Actions CI is green.
-- **Error analysis in development:** the parser first read `2x + 3` as `(2x) × (+3)` because a leading `+`/`−` continued an implicit product — the test suite caught it on the first run. Diagnosis ordering (sign → distribution → constant) was set so the hint matches what a tutor would say.
-- **Limitations stated on purpose:** division by an expression containing a variable (`1/x`) and fractional/negative exponents are refused with a message rather than guessed; steps that multiply by a factor which can be zero are flagged rather than accepted.
-
-## Depth of evaluation and what is next
-
-The tool is evaluated against hand-computed mathematics, not against a snapshot of its own output. The next evaluation step is with learners: take a class set of handwritten solutions, compare the first break Veristep reports with a teacher's own marking, and record which diagnosis labels students act on. Planned next:
-
-- Logging each step's *operation* ("subtract 6 from both sides") by diffing consecutive lines, so feedback reads like a tutor's worked step.
-- Rational steps (`1/x`) and radicals; flagging zero-multiplier steps.
-- A classroom mode: a teacher loads a set of common slips and the page becomes a quiz, with the misconception label shown only after the student has tried to find it.
-
-## Links
-
-- Try it: https://kim006z.github.io/veristep/
-- Source: https://github.com/kim006z/veristep
-- Demo video (1:50): https://youtu.be/L8GP9dvjTB0
-
-## Built with
-
-JavaScript (vanilla, no dependencies), HTML, CSS, Python 3 (test runner), QuickJS, GitHub Actions, GitHub Pages.
-
-## AI disclosure
-
-AI coding assistance was used in development; the code was reviewed and tested against hand-computed results. This project was created for Syntax Hacks 2026 and is submitted here because it fits ConstructEd's educational mission. The demo video uses synthetic narration and real screenshots of the deployed app.
+Veristep is live at https://kim006z.github.io/veristep/ and the source is at https://github.com/kim006z/veristep. The demo video on this page is a screen recording of the deployed app in use, with no narration. The project was created for Syntax Hacks 2026 and is submitted here because it fits ConstructEd's educational mission. The engine, page, tests and write-up were written for these hackathons; no third-party code, libraries or datasets are used. AI coding assistance was used in development, and the code was reviewed and tested against hand-computed results.

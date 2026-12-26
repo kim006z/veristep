@@ -1,10 +1,10 @@
 # Veristep
 
-**Where did your algebra go wrong? Paste a hand-solved equation line by line and see the first line that is no longer the same equation — and the usual slip that caused it.**
+**Where did your algebra go wrong? Paste a hand-solved equation line by line and see the first line that is no longer the same equation, and the usual slip that caused it.**
 
 - Live: https://kim006z.github.io/veristep/
-- Demo (video): https://youtu.be/L8GP9dvjTB0
-- Tests: `python3 tests/run_tests.py` — 64 tests, 114 assertions, 0 failures
+- Demo (video, 2:00 live screen recording of the deployed app): https://youtu.be/ADxfAR68oO8
+- Tests: `python3 tests/run_tests.py` — 72 tests, 143 assertions, 0 failures
 - Everything runs in the page. No server, no account, no build step, no dependencies.
 
 ## The problem
@@ -52,7 +52,7 @@ one line (`x = -4 or x = 2`). An equation may become an identity or a contradict
 each is reported in words.
 
 **Share** — *Copy link* puts the whole solution in the URL; *Copy report* gives a plain-text
-verdict list for a teacher or a tutor.
+verdict list for a teacher or a tutor (with the last sound line when the sheet has broken).
 
 ## How it decides
 
@@ -72,7 +72,8 @@ verdict list for a teacher or a tutor.
    told apart.
 5. **Second opinion** — the same comparison is sampled at 40 random points: equivalent
    differences have a constant ratio `a(x)/b(x)` everywhere. The panel shows the sampled
-   result beside the symbolic one, so a disagreement would be visible.
+   result beside the symbolic one, so a disagreement would be visible. A step accepted by
+   matched roots gets its own row, Root sets match, since the ratio sample does not apply to it.
 6. **Slip diagnosis** — when a line breaks, the roots and the shapes of the two lines are
    compared: sign flip (`r` → `−r`), distribution (parentheses in one line, not the other),
    constant-arithmetic change (same x-term, different constant), identity, contradiction.
@@ -80,15 +81,16 @@ verdict list for a teacher or a tutor.
 ## Tests
 
 ```
-python3 tests/run_tests.py          # 64 tests, 114 assertions
+python3 tests/run_tests.py          # 72 tests, 143 assertions
 python3 tests/run_tests.py --json   # machine-readable
 ```
 
 The suite runs the shipping `src/engine.js` inside QuickJS (no re-implementation) and adds
-two wiring checks: the page loads every asset, and every element id the UI reaches for
-exists in `index.html`. It covers rationals, the tokenizer, parsing and precedence,
-expansion, polynomial arithmetic, every solution kind, equivalence and non-equivalence,
-all diagnosis branches, whole-sheet behaviour and the independent sampling check.
+UI smoke tests (the shipping `app.js` against a DOM stub) and two wiring checks: the page
+loads every asset, and every element id the UI reaches for exists in `index.html`. It covers
+rationals, the tokenizer, parsing and precedence, expansion, polynomial arithmetic, every
+solution kind, equivalence and non-equivalence, all diagnosis branches, whole-sheet
+behaviour and the independent sampling check.
 
 ## Limitations (on purpose)
 
@@ -103,20 +105,26 @@ all diagnosis branches, whole-sheet behaviour and the independent sampling check
 ## Files
 
 ```
-index.html            the page
-src/engine.js         parser, exact polynomials, equivalence, roots, diagnosis
-src/app.js            UI wiring (textarea → verdicts, examples, share)
-src/style.css         styling
-data/examples.js      five worked examples (three clean, two slips)
-tests/run_tests.py    QuickJS runner + wiring checks
-tests/test_engine.js  64 tests
-docs/submission.md    Devpost write-up
-tools/                screenshot and demo-video scripts
+index.html               the page
+src/engine.js            parser, exact polynomials, equivalence, roots, diagnosis
+src/app.js               UI wiring (textarea → verdicts, examples, share)
+src/style.css            styling
+data/examples.js         five worked examples (three clean, two slips)
+tests/run_tests.py       QuickJS runner + wiring checks
+tests/test_engine.js     72 tests
+tests/test_ui.js         UI smoke tests
+tools/record_live_demo.py  Playwright screen recording of the live app (demo video)
+tools/make_thumb.py      3:2 Devpost thumbnail and 16:9 YouTube thumbnail
+docs/constructed_story_v2.md  ConstructEd 2026 write-up (plain text)
+docs/devpost_story_v2.md      Syntax Hacks 2026 write-up (plain text)
+docs/submission_v2_review.md  three-stage mock review of both stories
+docs/thumbnail.png           1350x900 Devpost thumbnail
+docs/thumbnail_yt.png        1280x720 YouTube thumbnail (centre 3:2 safe layout)
 ```
 
 ## AI use
 
-Built for Syntax Hacks 2026. The engine, UI, tests and write-up were written for this
-hackathon; no third-party code, libraries, templates or datasets are used. An AI coding
-assistant was used in development, and all of the code was reviewed and tested against
-hand-computed results (`tests/test_engine.js`).
+Built for Syntax Hacks 2026 and ConstructEd 2026. The engine, UI, tests and write-up were
+written for these hackathons; no third-party code, libraries, templates or datasets are
+used. An AI coding assistant was used in development, and all of the code was reviewed and
+tested against hand-computed results (`tests/test_engine.js`).
